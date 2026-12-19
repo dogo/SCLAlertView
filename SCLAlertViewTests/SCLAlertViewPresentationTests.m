@@ -189,6 +189,51 @@
     [alertView hideView];
 }
 
+- (void)testDurationOfOneAlertDoesNotCancelAnother
+{
+    XCTestExpectation *dismissed = [self expectationWithDescription:@"first alert auto-dismissed"];
+    SCLAlertView *first = [[SCLAlertView alloc] init];
+    [first alertIsDismissed:^{
+        [dismissed fulfill];
+    }];
+    SCLAlertView *second = [[SCLAlertView alloc] init];
+
+    [first showSuccess:[self presentingViewController] title:@"First" subTitle:@"Body" closeButtonTitle:nil duration:0.2];
+    [second showSuccess:[self presentingViewController] title:@"Second" subTitle:@"Body" closeButtonTitle:nil duration:10.0];
+
+    [self waitForExpectationsWithTimeout:2.0 handler:nil];
+    [second hideView];
+}
+
+- (void)testButtonTimerOfOneAlertIsNotUsedByAnother
+{
+    SCLAlertView *first = [[SCLAlertView alloc] init];
+    [first addButton:@"OK" actionBlock:^{
+    }];
+    [first addTimerToButtonIndex:0 reverse:NO];
+    SCLAlertView *second = [[SCLAlertView alloc] init];
+    SCLButton *button = [second addButton:@"OK" actionBlock:^{
+    }];
+
+    [second showSuccess:[self presentingViewController] title:@"Second" subTitle:@"Body" closeButtonTitle:nil duration:5.0];
+
+    XCTAssertNil(button.timer);
+    [second hideView];
+}
+
+- (void)testLargerIconOnOneAlertDoesNotResizeAnother
+{
+    SCLAlertView *normal = [[SCLAlertView alloc] init];
+    SCLAlertView *large = [[SCLAlertView alloc] init];
+    large.useLargerIcon = YES;
+
+    [large viewWillLayoutSubviews];
+    [normal viewWillLayoutSubviews];
+
+    UIView *circle = [normal valueForKey:@"circleViewBackground"];
+    XCTAssertEqualWithAccuracy(circle.frame.size.height, 62.0f, 0.001f);
+}
+
 - (void)testResponderUpdatesAlertAndClosesIt
 {
     SCLAlertView *alertView = [[SCLAlertView alloc] init];

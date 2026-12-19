@@ -62,17 +62,18 @@
 @end
 
 @implementation SCLAlertView
+{
+    // Per alert: these used to be globals shared by every alert on screen
+    CGFloat kCircleHeight;
+    CGFloat kCircleBackgroundTopPosition;
+    CGFloat kCircleHeightBackground;
+    CGFloat kActivityIndicatorHeight;
+    CGFloat kTitleTop;
 
-CGFloat kCircleHeight;
-CGFloat kCircleTopPosition;
-CGFloat kCircleBackgroundTopPosition;
-CGFloat kCircleHeightBackground;
-CGFloat kActivityIndicatorHeight;
-CGFloat kTitleTop;
-
-// Timer
-NSTimer *durationTimer;
-SCLTimerDisplay *buttonTimer;
+    // Timer
+    NSTimer *durationTimer;
+    SCLTimerDisplay *buttonTimer;
+}
 
 #pragma mark - Initialization
 
