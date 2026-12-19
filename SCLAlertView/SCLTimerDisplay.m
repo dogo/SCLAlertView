@@ -125,7 +125,7 @@
     }
 }
 
-- (void)startTimerWithTimeLimit:(int)tl completed:(SCLActionBlock)completed
+- (void)startTimerWithTimeLimit:(NSTimeInterval)tl completed:(SCLActionBlock)completed
 {
     [self cancelTimer]; // Reset prior state and invalidate any running NSTimer
 
