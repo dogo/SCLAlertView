@@ -43,4 +43,33 @@
     XCTAssertNotNil(resolved);
 }
 
+- (void)testHostApplicationAdoptsSceneLifecycle
+{
+    NSDictionary *info = NSBundle.mainBundle.infoDictionary;
+    NSDictionary *sceneManifest = info[@"UIApplicationSceneManifest"];
+    XCTAssertNotNil(sceneManifest);
+
+    NSDictionary *sceneConfigurations = sceneManifest[@"UISceneConfigurations"];
+    NSArray<NSDictionary *> *appRoleConfigs = sceneConfigurations[@"UIWindowSceneSessionRoleApplication"];
+    XCTAssertGreaterThan(appRoleConfigs.count, 0U);
+
+    NSDictionary *defaultConfig = appRoleConfigs.firstObject;
+    XCTAssertEqualObjects(defaultConfig[@"UISceneConfigurationName"], @"Default Configuration");
+    XCTAssertEqualObjects(defaultConfig[@"UISceneDelegateClassName"], @"SceneDelegate");
+    XCTAssertEqualObjects(defaultConfig[@"UISceneStoryboardFile"], @"Storyboard");
+
+    if (@available(iOS 13.0, *)) {
+        UIWindowScene *windowScene = nil;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if ([scene isKindOfClass:[UIWindowScene class]]) {
+                windowScene = (UIWindowScene *)scene;
+                break;
+            }
+        }
+        XCTAssertNotNil(windowScene);
+        XCTAssertEqualObjects(NSStringFromClass([windowScene.delegate class]), @"SceneDelegate");
+        XCTAssertNotNil([SCLAlertView scl_currentKeyWindow]);
+    }
+}
+
 @end
