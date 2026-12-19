@@ -467,19 +467,9 @@
     if ([navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)])
     {
         UIGestureRecognizer *gesture = navigationController.interactivePopGestureRecognizer;
-        if ([gesture.delegate isKindOfClass:SCLAlertView.class])
-        {
-            // Another alert still holds the gesture: take over its original state so only we restore it
-            SCLAlertView *previousAlert = (SCLAlertView *)gesture.delegate;
-            previousAlert.ownsInteractivePopGesture = NO;
-            _restoreInteractivePopGestureEnabled = previousAlert.restoreInteractivePopGestureEnabled;
-            _restoreInteractivePopGestureDelegate = previousAlert.restoreInteractivePopGestureDelegate;
-        }
-        else
-        {
-            _restoreInteractivePopGestureEnabled = gesture.enabled;
-            _restoreInteractivePopGestureDelegate = gesture.delegate;
-        }
+        // Save what we found; when alerts stack, this is the alert below us
+        _restoreInteractivePopGestureEnabled = gesture.enabled;
+        _restoreInteractivePopGestureDelegate = gesture.delegate;
         _ownsInteractivePopGesture = YES;
         gesture.enabled = NO;
         gesture.delegate = self;
@@ -505,8 +495,25 @@
     // Restore back gesture
     if ([navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)])
     {
-        navigationController.interactivePopGestureRecognizer.enabled = _restoreInteractivePopGestureEnabled;
-        navigationController.interactivePopGestureRecognizer.delegate = _restoreInteractivePopGestureDelegate;
+        UIGestureRecognizer *gesture = navigationController.interactivePopGestureRecognizer;
+        if (gesture.delegate == self)
+        {
+            // Top of the stack: give the gesture back to whatever was there before us
+            gesture.enabled = _restoreInteractivePopGestureEnabled;
+            gesture.delegate = _restoreInteractivePopGestureDelegate;
+            return;
+        }
+        // An alert shown after us is on top: the one that saved us now saves what we saved
+        for (id candidate = gesture.delegate; [candidate isKindOfClass:SCLAlertView.class]; candidate = [candidate restoreInteractivePopGestureDelegate])
+        {
+            SCLAlertView *alert = candidate;
+            if (alert.restoreInteractivePopGestureDelegate == self)
+            {
+                alert.restoreInteractivePopGestureEnabled = _restoreInteractivePopGestureEnabled;
+                alert.restoreInteractivePopGestureDelegate = _restoreInteractivePopGestureDelegate;
+                return;
+            }
+        }
     }
 }
 
