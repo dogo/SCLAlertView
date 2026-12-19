@@ -28,3 +28,17 @@ jobs:
             -scheme ${{ matrix.scheme }} \
             -destination '${{ matrix.destination }}' \
             clean test | xcbeautify --renderer github-actions
+
+      - name: Building SCLAlertViewFramework (Carthage)
+        run: |
+          set -o pipefail && xcodebuild -project SCLAlertView.xcodeproj \
+            -scheme SCLAlertViewFramework \
+            -destination 'generic/platform=iOS Simulator' \
+            build | xcbeautify --renderer github-actions
+
+      - name: Building the Swift package from a consumer
+        working-directory: SPMConsumer
+        run: |
+          set -o pipefail && xcodebuild -scheme SPMConsumer-Package \
+            -destination 'generic/platform=iOS Simulator' \
+            build | xcbeautify --renderer github-actions

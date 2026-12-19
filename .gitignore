@@ -24,4 +24,5 @@ DerivedData
 # SPM
 #
 .build/
+.swiftpm/
 Derived/
