@@ -8,6 +8,7 @@
 
 #import "SCLAlertViewTestHelpers.h"
 #import "SCLAlertView+WindowResolver.h"
+@import AudioToolbox;
 
 @interface SCLAlertViewLifecycleTests : SCLAlertViewTestCase
 @end
@@ -70,6 +71,27 @@
         XCTAssertEqualObjects(NSStringFromClass([windowScene.delegate class]), @"SceneDelegate");
         XCTAssertNotNil([SCLAlertView scl_currentKeyWindow]);
     }
+}
+
+- (void)testSoundIsDisposedWhenAlertIsDeallocated
+{
+    NSURL *soundURL = [NSBundle.mainBundle URLForResource:@"right_answer" withExtension:@"mp3"];
+    XCTAssertNotNil(soundURL);
+    SystemSoundID soundID = 0;
+    __weak SCLAlertView *weakAlert = nil;
+
+    @autoreleasepool {
+        SCLAlertView *alertView = [[SCLAlertView alloc] init];
+        alertView.soundURL = soundURL;
+        soundID = [[alertView valueForKey:@"soundID"] unsignedIntValue];
+        weakAlert = alertView;
+    }
+
+    XCTAssertNil(weakAlert);
+    UInt32 isUISound = 0;
+    UInt32 size = sizeof(isUISound);
+    OSStatus status = AudioServicesGetProperty(kAudioServicesPropertyIsUISound, sizeof(soundID), &soundID, &size, &isUISound);
+    XCTAssertNotEqual(status, noErr, @"sound %u is still allocated after the alert was freed", (unsigned)soundID);
 }
 
 @end
