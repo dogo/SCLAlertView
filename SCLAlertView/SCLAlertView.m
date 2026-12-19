@@ -143,6 +143,7 @@
 {
     [self removeObservers];
     [self restoreInteractivePopGesture];
+    AudioServicesDisposeSystemSoundID(_soundID);
 }
 
 #pragma mark - Observers
