@@ -83,7 +83,7 @@
  @param tl The time limit in seconds.
  @param completed A block called when the timer completes.
  */
-- (void)startTimerWithTimeLimit:(int)tl completed:(SCLActionBlock)completed;
+- (void)startTimerWithTimeLimit:(NSTimeInterval)tl completed:(SCLActionBlock)completed;
 
 /**
  Pauses the timer.
