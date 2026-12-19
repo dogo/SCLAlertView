@@ -19,6 +19,8 @@ typedef void (^SCLDismissAnimationCompletionBlock)(void);
 typedef void (^SCLShowAnimationCompletionBlock)(void);
 typedef void (^SCLForceHideBlock)(void);
 
+/// An alert is shown once: create a new SCLAlertView for each alert.
+/// Showing the same instance again adds another close button and grows a custom icon.
 @interface SCLAlertView : UIViewController
 
 /** Predefined alert styles. */
