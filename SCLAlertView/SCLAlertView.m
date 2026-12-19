@@ -2101,12 +2101,14 @@
 
 - (void)showAlertView:(SCLAlertView *)alertView onViewController:(UIViewController *)controller {
     UIViewController *targetController = controller ? controller : self.parameterViewController;
+    // completeText and closeButtonTitle are two names for the same close button
+    NSString *closeButtonTitle = self.parameterCloseButtonTitle ?: self.parameterCompleteText;
     
     if (self.parameterImage || self.parameterColor) {
-        [alertView showTitle:targetController image:self.parameterImage color:self.parameterColor title:self.parameterTitle subTitle:self.parameterSubTitle duration:self.parameterDuration completeText:self.parameterCloseButtonTitle style:self.parameterStyle];
+        [alertView showTitle:targetController image:self.parameterImage color:self.parameterColor title:self.parameterTitle subTitle:self.parameterSubTitle duration:self.parameterDuration completeText:closeButtonTitle style:self.parameterStyle];
     }
     else {
-        [alertView showTitle:targetController title:self.parameterTitle subTitle:self.parameterSubTitle style:self.parameterStyle closeButtonTitle:self.parameterCloseButtonTitle duration:self.parameterDuration];
+        [alertView showTitle:targetController title:self.parameterTitle subTitle:self.parameterSubTitle style:self.parameterStyle closeButtonTitle:closeButtonTitle duration:self.parameterDuration];
     }
 }
 

@@ -83,4 +83,23 @@
     [alertView hideView];
 }
 
+- (void)testShowBuilderCompleteTextAddsCloseButton
+{
+    SCLAlertViewShowBuilder *showBuilder = [[SCLAlertViewShowBuilder alloc] init];
+    SCLAlertView *alertView = [[SCLAlertView alloc] init];
+
+    showBuilder.title(@"Hello")
+               .subTitle(@"World")
+               .style(SCLAlertViewStyleSuccess)
+               .completeText(@"OK")
+               .duration(0.0);
+    [showBuilder showAlertView:alertView onViewController:[self presentingViewController]];
+
+    NSArray<SCLButton *> *buttons = [self buttonsInView:alertView.view];
+    XCTAssertEqual(buttons.count, 1U);
+    XCTAssertEqualObjects([buttons.firstObject titleForState:UIControlStateNormal], @"OK");
+
+    [alertView hideView];
+}
+
 @end
