@@ -22,12 +22,6 @@ jobs:
         with:
           xcode-version: 26.1
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.3.0
-          bundler-cache: true
-
       - name: Testing ${{ matrix.scheme }} on ${{ matrix.destination }}
         run: |
           set -o pipefail && xcodebuild -project SCLAlertView.xcodeproj \

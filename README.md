@@ -6,8 +6,7 @@ Animated Alert View written in Swift but ported to Objective-C, which can be use
 ![Build Status](https://github.com/dogo/SCLAlertView/workflows/Building/badge.svg)
 [![Swift Versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FSCLAlertView%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/dogo/SCLAlertView)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FSCLAlertView%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/dogo/SCLAlertView)
-[![Cocoapods](http://img.shields.io/cocoapods/v/SCLAlertView-Objective-C.svg)](http://cocoapods.org/?q=SCLAlertView-Objective-C)
-[![Pod License](http://img.shields.io/cocoapods/l/SCLAlertView-Objective-C.svg)](https://github.com/dogo/SCLAlertView/blob/master/LICENSE)
+[![License](https://img.shields.io/github/license/dogo/SCLAlertView.svg)](https://github.com/dogo/SCLAlertView/blob/master/LICENSE)
 [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
 
 ![BackgroundImage](https://raw.githubusercontent.com/dogo/SCLAlertView/master/ScreenShots/ScreenShot.png)_
@@ -328,12 +327,16 @@ typedef NS_ENUM(NSInteger, SCLAlertViewBackground)
 ### Installation
 SCLAlertView-Objective-C is available through :
 
-### [CocoaPods](https://cocoapods.org)
+### [Swift Package Manager](https://www.swift.org/documentation/package-manager/)
 
-To install add the following line to your Podfile:
+In Xcode, choose File > Add Package Dependencies… and enter `https://github.com/dogo/SCLAlertView`, or add it to your `Package.swift`:
 
-    pod 'SCLAlertView-Objective-C'
-    
+```swift
+.package(url: "https://github.com/dogo/SCLAlertView.git", from: "1.4.0")
+```
+
+Then add the `SCLAlertViewObjC` product to your target.
+
 ### [Carthage](https://github.com/Carthage/Carthage)
 
 ```
