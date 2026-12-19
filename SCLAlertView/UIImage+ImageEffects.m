@@ -95,6 +95,7 @@
 
 #import "UIImage+ImageEffects.h"
 #import "SCLMacros.h"
+#import "SCLAlertView+WindowResolver.h"
 
 #if defined(__has_feature) && __has_feature(modules)
 @import Accelerate;
@@ -296,7 +297,7 @@
 
 + (UIImage *)convertViewToImage
 {
-    UIWindow *keyWindow = [[UIApplication sharedApplication]keyWindow];
+    UIWindow *keyWindow = [SCLAlertView scl_currentKeyWindow];
     CGRect rect = [keyWindow bounds];
     UIGraphicsBeginImageContextWithOptions(rect.size, YES, 0.0f);
     CGContextRef context = UIGraphicsGetCurrentContext();
