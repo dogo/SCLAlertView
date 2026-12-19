@@ -161,16 +161,4 @@
     return color;
 }
 
-- (UIColor *)lighterColorForColor:(UIColor *)color
-{
-    CGFloat r, g, b, a;
-    if ([color getRed:&r green:&g blue:&b alpha:&a]) {
-        return [UIColor colorWithRed:MIN(r + 0.2f, 1.0f)
-                               green:MIN(g + 0.2f, 1.0f)
-                                blue:MIN(b + 0.2f, 1.0f)
-                               alpha:a];
-    }
-    return color;
-}
-
 @end
