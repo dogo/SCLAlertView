@@ -28,9 +28,9 @@ jobs:
           ruby-version: 3.3.0
           bundler-cache: true
 
-      - name: Building ${{ matrix.scheme }} on ${{ matrix.destination }}
+      - name: Testing ${{ matrix.scheme }} on ${{ matrix.destination }}
         run: |
           set -o pipefail && xcodebuild -project SCLAlertView.xcodeproj \
             -scheme ${{ matrix.scheme }} \
             -destination '${{ matrix.destination }}' \
-            clean build | xcbeautify --renderer github-actions
+            clean test | xcbeautify --renderer github-actions
