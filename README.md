@@ -332,7 +332,7 @@ SCLAlertView-Objective-C is available through :
 In Xcode, choose File > Add Package Dependencies… and enter `https://github.com/dogo/SCLAlertView`, or add it to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/dogo/SCLAlertView.git", from: "1.4.0")
+.package(url: "https://github.com/dogo/SCLAlertView.git", from: "2.0.0")
 ```
 
 Then add the `SCLAlertViewObjC` product to your target.
