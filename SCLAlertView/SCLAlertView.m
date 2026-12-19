@@ -277,20 +277,15 @@ SCLTimerDisplay *buttonTimer;
     alertWindow.rootViewController = [UIViewController new];
     alertWindow.accessibilityViewIsModal = YES;
 
-    // On iOS 13+, explicitly attach the alert window to the active UIWindowScene
-    if (@available(iOS 13.0, *)) {
-        // Try to reuse the scene from the current key window, if available
-        UIWindow *key = [SCLAlertView scl_currentKeyWindow];
-        if (key.windowScene != nil) {
-            alertWindow.windowScene = key.windowScene;
-        } else {
-            // Fallback: iterate through connected scenes and pick a foreground active UIWindowScene
-            for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-                if (scene.activationState == UISceneActivationStateForegroundActive &&
-                    [scene isKindOfClass:[UIWindowScene class]]) {
-                    alertWindow.windowScene = (UIWindowScene *)scene;
-                    break;
-                }
+    // Attach the alert window to the scene of the current key window
+    alertWindow.windowScene = self.previousWindow.windowScene;
+    if (alertWindow.windowScene == nil) {
+        // No window yet (e.g. during launch): pick a foreground active UIWindowScene
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (scene.activationState == UISceneActivationStateForegroundActive &&
+                [scene isKindOfClass:[UIWindowScene class]]) {
+                alertWindow.windowScene = (UIWindowScene *)scene;
+                break;
             }
         }
     }
@@ -681,11 +676,6 @@ SCLTimerDisplay *buttonTimer;
     CGRect keyboardFrameEnd = [userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
 
     // Convert contentView frame to screen coordinates
-    UIWindow *window = self.view.window;
-    if (!window) {
-        window = _usingNewWindow ? _SCLAlertWindow : [SCLAlertView scl_currentKeyWindow];
-    }
-    
     CGRect contentViewScreenFrame = [_contentView.superview convertRect:_contentView.frame toView:nil];
     CGFloat contentViewBottom = CGRectGetMaxY(contentViewScreenFrame);
     CGFloat keyboardTop = CGRectGetMinY(keyboardFrameEnd);
@@ -1765,7 +1755,6 @@ SCLTimerDisplay *buttonTimer;
 
 #pragma mark - Parameters
 @property(copy, nonatomic) NSString *parameterTitle;
-@property(copy, nonatomic) NSString *parameterDefaultText;
 @property(weak, nonatomic) id parameterTarget;
 @property(assign, nonatomic) SEL parameterSelector;
 @property(copy, nonatomic) void(^parameterActionBlock)(void);
@@ -1776,7 +1765,6 @@ SCLTimerDisplay *buttonTimer;
 
 #pragma mark - Setters
 @property(copy, nonatomic) SCLALertViewButtonBuilder *(^title) (NSString *title);
-@property(copy, nonatomic) SCLALertViewButtonBuilder *(^defaultText) (NSString *defaultText);
 @property(copy, nonatomic) SCLALertViewButtonBuilder *(^target) (id target);
 @property(copy, nonatomic) SCLALertViewButtonBuilder *(^selector) (SEL selector);
 @property(copy, nonatomic) SCLALertViewButtonBuilder *(^actionBlock) (void(^actionBlock)(void));
@@ -1789,10 +1777,6 @@ SCLTimerDisplay *buttonTimer;
     __weak __auto_type weakSelf = self;
     self.title = ^(NSString *title){
         weakSelf.parameterTitle = title;
-        return weakSelf;
-    };
-    self.defaultText = ^(NSString *defaultText){
-        weakSelf.parameterDefaultText = defaultText;
         return weakSelf;
     };
     self.target = ^(id target){
@@ -2028,7 +2012,6 @@ SCLTimerDisplay *buttonTimer;
 @property(copy, nonatomic) UIImage *parameterImage;
 @property(copy, nonatomic) UIColor *parameterColor;
 @property(copy, nonatomic) NSString *parameterTitle;
-@property(copy, nonatomic) NSString *parameterDefaultText;
 @property(copy, nonatomic) NSString *parameterSubTitle;
 @property(copy, nonatomic) NSString *parameterCompleteText;
 @property(copy, nonatomic) NSString *parameterCloseButtonTitle;

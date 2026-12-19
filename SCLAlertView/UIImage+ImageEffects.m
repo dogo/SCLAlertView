@@ -297,15 +297,7 @@
 
 + (UIImage *)convertViewToImage
 {
-    UIWindow *keyWindow = [SCLAlertView scl_currentKeyWindow];
-    CGRect rect = [keyWindow bounds];
-    UIGraphicsBeginImageContextWithOptions(rect.size, YES, 0.0f);
-    CGContextRef context = UIGraphicsGetCurrentContext();
-    [keyWindow.layer renderInContext:context];
-    UIImage *capturedScreen = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
-    
-    return capturedScreen;
+    return [self convertViewToImage:[SCLAlertView scl_currentKeyWindow]];
 }
 
 + (UIImage *)convertViewToImage:(UIView *)view {
@@ -320,29 +312,17 @@
 
     CGFloat scale = UIScreen.mainScreen.scale;
 
-    if (@available(iOS 10.0, *)) {
-        UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat defaultFormat];
-        fmt.scale = scale;
-        fmt.opaque = YES;
-        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:fmt];
-        return [renderer imageWithActions:^(__kindof UIGraphicsImageRendererContext * _Nonnull context) {
-            BOOL ok = [view drawViewHierarchyInRect:(CGRect){.origin = CGPointZero, .size = size}
-                               afterScreenUpdates:NO];
-            if (!ok) {
-                [view.layer renderInContext:context.CGContext];
-            }
-        }];
-    } else {
-        UIGraphicsBeginImageContextWithOptions(size, YES, scale);
+    UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat defaultFormat];
+    fmt.scale = scale;
+    fmt.opaque = YES;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:fmt];
+    return [renderer imageWithActions:^(__kindof UIGraphicsImageRendererContext * _Nonnull context) {
         BOOL ok = [view drawViewHierarchyInRect:(CGRect){.origin = CGPointZero, .size = size}
-                          afterScreenUpdates:NO];
+                           afterScreenUpdates:NO];
         if (!ok) {
-            [view.layer renderInContext:UIGraphicsGetCurrentContext()];
+            [view.layer renderInContext:context.CGContext];
         }
-        UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
-        UIGraphicsEndImageContext();
-        return image;
-    }
+    }];
 }
 
 @end
