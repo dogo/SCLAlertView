@@ -46,6 +46,7 @@
 @property (assign, nonatomic) BOOL keyboardIsVisible;
 @property (assign, nonatomic) BOOL usingNewWindow;
 @property (assign, nonatomic) BOOL restoreInteractivePopGestureEnabled;
+@property (assign, nonatomic) BOOL ownsInteractivePopGesture;
 @property (nonatomic) CGFloat backgroundOpacity;
 @property (nonatomic) CGFloat titleFontSize;
 @property (nonatomic) CGFloat bodyFontSize;
@@ -466,15 +467,21 @@
     // Disable back gesture
     if ([navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)])
     {
-        _restoreInteractivePopGestureEnabled = navigationController.interactivePopGestureRecognizer.enabled;
-        _restoreInteractivePopGestureDelegate = navigationController.interactivePopGestureRecognizer.delegate;
-        navigationController.interactivePopGestureRecognizer.enabled = NO;
-        navigationController.interactivePopGestureRecognizer.delegate = self;
+        UIGestureRecognizer *gesture = navigationController.interactivePopGestureRecognizer;
+        // Save what we found; when alerts stack, this is the alert below us
+        _restoreInteractivePopGestureEnabled = gesture.enabled;
+        _restoreInteractivePopGestureDelegate = gesture.delegate;
+        _ownsInteractivePopGesture = YES;
+        gesture.enabled = NO;
+        gesture.delegate = self;
     }
 }
 
 - (void)restoreInteractivePopGesture
 {
+    if (!_ownsInteractivePopGesture) return;
+    _ownsInteractivePopGesture = NO;
+    
     UINavigationController *navigationController;
     
     if([_rootViewController isKindOfClass:[UINavigationController class]])
@@ -489,8 +496,25 @@
     // Restore back gesture
     if ([navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)])
     {
-        navigationController.interactivePopGestureRecognizer.enabled = _restoreInteractivePopGestureEnabled;
-        navigationController.interactivePopGestureRecognizer.delegate = _restoreInteractivePopGestureDelegate;
+        UIGestureRecognizer *gesture = navigationController.interactivePopGestureRecognizer;
+        if (gesture.delegate == self)
+        {
+            // Top of the stack: give the gesture back to whatever was there before us
+            gesture.enabled = _restoreInteractivePopGestureEnabled;
+            gesture.delegate = _restoreInteractivePopGestureDelegate;
+            return;
+        }
+        // An alert shown after us is on top: the one that saved us now saves what we saved
+        for (id candidate = gesture.delegate; [candidate isKindOfClass:SCLAlertView.class]; candidate = [candidate restoreInteractivePopGestureDelegate])
+        {
+            SCLAlertView *alert = candidate;
+            if (alert.restoreInteractivePopGestureDelegate == self)
+            {
+                alert.restoreInteractivePopGestureEnabled = _restoreInteractivePopGestureEnabled;
+                alert.restoreInteractivePopGestureDelegate = _restoreInteractivePopGestureDelegate;
+                return;
+            }
+        }
     }
 }
 
@@ -1432,6 +1456,7 @@
         [self.backgroundView removeFromSuperview];
         [self.view removeFromSuperview];
         [self removeFromParentViewController];
+        [self restoreInteractivePopGesture];
         
         if (self.usingNewWindow) {
             // Remove current alert window
