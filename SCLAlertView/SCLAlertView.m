@@ -620,15 +620,7 @@ SCLTimerDisplay *buttonTimer;
     }
     
     [_contentView addSubview:txt];
-    [_inputs addObject:txt];
-    
-    // If there are other fields in the inputs array, set the previous field return key to Next
-    if (_inputs.count > 1)
-    {
-        NSUInteger indexOfCurrentField = [_inputs indexOfObject:txt];
-        SCLTextView *priorField = _inputs[indexOfCurrentField - 1];
-        priorField.returnKeyType = UIReturnKeyNext;
-    }
+    [self addTextFieldToInputs:txt];
     return txt;
 }
 
@@ -638,32 +630,37 @@ SCLTimerDisplay *buttonTimer;
     self.windowHeight += textField.bounds.size.height + 10.0f;
     
     [_contentView addSubview:textField];
-    [_inputs addObject:textField];
-    
-    // If there are other fields in the inputs array, set the previous field return key to Next
-    if (_inputs.count > 1)
+    [self addTextFieldToInputs:textField];
+}
+
+- (void)addTextFieldToInputs:(UITextField *)textField
+{
+    // Every earlier text field now has a field after it; skip switches, which share _inputs
+    for (UITextField *field in _inputs)
     {
-        NSUInteger indexOfCurrentField = [_inputs indexOfObject:textField];
-        UITextField *priorField = _inputs[indexOfCurrentField - 1];
-        priorField.returnKeyType = UIReturnKeyNext;
+        if ([field isKindOfClass:UITextField.class])
+        {
+            field.returnKeyType = UIReturnKeyNext;
+        }
     }
+    [_inputs addObject:textField];
 }
 
 # pragma mark - UITextFieldDelegate
 
 - (BOOL)textFieldShouldReturn:(UITextField *)textField
 {
-    // If this is the last object in the inputs array, resign first responder
-    if (textField == _inputs.lastObject)
+    // Move to the next text field, skipping switches; resign if this is the last one
+    NSUInteger index = [_inputs indexOfObject:textField];
+    for (NSUInteger i = index + 1; index != NSNotFound && i < _inputs.count; i++)
     {
-        [textField resignFirstResponder];
+        if ([_inputs[i] isKindOfClass:UITextField.class])
+        {
+            [_inputs[i] becomeFirstResponder];
+            return NO;
+        }
     }
-    else // Otherwise find the next field and make it first responder
-    {
-        NSUInteger indexOfCurrentField = [_inputs indexOfObject:textField];
-        UITextField *nextField = _inputs[indexOfCurrentField + 1];
-        [nextField becomeFirstResponder];
-    }
+    [textField resignFirstResponder];
     return NO;
 }
 

@@ -85,6 +85,21 @@
     XCTAssertNotNil(switchView.superview);
 }
 
+- (void)testSwitchBetweenTextFieldsDoesNotCrashAndIsSkipped
+{
+    SCLAlertView *alertView = [[SCLAlertView alloc] init];
+
+    [alertView addSwitchViewWithLabel:@"Remember me"];
+    SCLTextView *first = [alertView addTextField:@"First" setDefaultText:nil];
+    [alertView addSwitchViewWithLabel:@"Notify me"];
+    SCLAlertViewTrackingTextField *last = [[SCLAlertViewTrackingTextField alloc] init];
+    XCTAssertNoThrow([alertView addCustomTextField:last]);
+
+    XCTAssertEqual(first.returnKeyType, UIReturnKeyNext);
+    XCTAssertFalse([alertView textFieldShouldReturn:first]);
+    XCTAssertEqual(last.becomeFirstResponderCount, 1U);
+}
+
 - (void)testAddCustomViewReturnsSameAttachedView
 {
     SCLAlertView *alertView = [[SCLAlertView alloc] init];
