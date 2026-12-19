@@ -46,6 +46,7 @@
 @property (assign, nonatomic) BOOL keyboardIsVisible;
 @property (assign, nonatomic) BOOL usingNewWindow;
 @property (assign, nonatomic) BOOL restoreInteractivePopGestureEnabled;
+@property (assign, nonatomic) BOOL ownsInteractivePopGesture;
 @property (nonatomic) CGFloat backgroundOpacity;
 @property (nonatomic) CGFloat titleFontSize;
 @property (nonatomic) CGFloat bodyFontSize;
@@ -465,15 +466,31 @@
     // Disable back gesture
     if ([navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)])
     {
-        _restoreInteractivePopGestureEnabled = navigationController.interactivePopGestureRecognizer.enabled;
-        _restoreInteractivePopGestureDelegate = navigationController.interactivePopGestureRecognizer.delegate;
-        navigationController.interactivePopGestureRecognizer.enabled = NO;
-        navigationController.interactivePopGestureRecognizer.delegate = self;
+        UIGestureRecognizer *gesture = navigationController.interactivePopGestureRecognizer;
+        if ([gesture.delegate isKindOfClass:SCLAlertView.class])
+        {
+            // Another alert still holds the gesture: take over its original state so only we restore it
+            SCLAlertView *previousAlert = (SCLAlertView *)gesture.delegate;
+            previousAlert.ownsInteractivePopGesture = NO;
+            _restoreInteractivePopGestureEnabled = previousAlert.restoreInteractivePopGestureEnabled;
+            _restoreInteractivePopGestureDelegate = previousAlert.restoreInteractivePopGestureDelegate;
+        }
+        else
+        {
+            _restoreInteractivePopGestureEnabled = gesture.enabled;
+            _restoreInteractivePopGestureDelegate = gesture.delegate;
+        }
+        _ownsInteractivePopGesture = YES;
+        gesture.enabled = NO;
+        gesture.delegate = self;
     }
 }
 
 - (void)restoreInteractivePopGesture
 {
+    if (!_ownsInteractivePopGesture) return;
+    _ownsInteractivePopGesture = NO;
+    
     UINavigationController *navigationController;
     
     if([_rootViewController isKindOfClass:[UINavigationController class]])

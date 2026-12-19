@@ -214,6 +214,43 @@
     XCTAssertNotNil(alertView);
 }
 
+- (void)testBackSwipeStaysOffWhileAlertShownFromDismissBlockIsVisible
+{
+    UIViewController *rootViewController = [self presentingViewController];
+    UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:rootViewController];
+    [navigationController loadViewIfNeeded];
+    UIGestureRecognizer *backSwipe = navigationController.interactivePopGestureRecognizer;
+    id<UIGestureRecognizerDelegate> originalDelegate = backSwipe.delegate;
+
+    SCLAlertView *first = [[SCLAlertView alloc] init];
+    SCLAlertView *second = [[SCLAlertView alloc] init];
+    XCTestExpectation *firstGone = [self expectationWithDescription:@"first dismiss animation completed"];
+    XCTestExpectation *secondGone = [self expectationWithDescription:@"second dismiss animation completed"];
+    [first alertIsDismissed:^{
+        [second showSuccess:rootViewController title:@"Second" subTitle:@"Body" closeButtonTitle:nil duration:0.0];
+    }];
+    [first alertDismissAnimationIsCompleted:^{
+        [firstGone fulfill];
+    }];
+    [second alertDismissAnimationIsCompleted:^{
+        [secondGone fulfill];
+    }];
+
+    [first showSuccess:rootViewController title:@"First" subTitle:@"Body" closeButtonTitle:nil duration:0.0];
+    [first hideView];
+    [self waitForExpectations:@[firstGone] timeout:2.0];
+
+    XCTAssertFalse(backSwipe.enabled, @"second alert is still visible");
+    XCTAssertEqual(backSwipe.delegate, (id)second);
+
+    [second hideView];
+    [self waitForExpectations:@[secondGone] timeout:2.0];
+
+    XCTAssertTrue(backSwipe.enabled, @"both alerts are gone");
+    XCTAssertEqual(backSwipe.delegate, originalDelegate);
+    XCTAssertNotNil(first);
+}
+
 - (void)testDurationOfOneAlertDoesNotCancelAnother
 {
     XCTestExpectation *dismissed = [self expectationWithDescription:@"first alert auto-dismissed"];
