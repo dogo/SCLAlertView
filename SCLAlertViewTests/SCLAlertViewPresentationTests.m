@@ -189,6 +189,31 @@
     [alertView hideView];
 }
 
+- (void)testBackSwipeIsRestoredWhenRetainedAlertIsDismissed
+{
+    UIViewController *rootViewController = [self presentingViewController];
+    UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:rootViewController];
+    [navigationController loadViewIfNeeded];
+    UIGestureRecognizer *backSwipe = navigationController.interactivePopGestureRecognizer;
+    XCTAssertTrue(backSwipe.enabled);
+
+    // Held strongly, like an app keeping the alert in a property
+    SCLAlertView *alertView = [[SCLAlertView alloc] init];
+    XCTestExpectation *dismissed = [self expectationWithDescription:@"dismiss animation completed"];
+    [alertView alertDismissAnimationIsCompleted:^{
+        [dismissed fulfill];
+    }];
+
+    [alertView showSuccess:rootViewController title:@"Saved" subTitle:@"Done" closeButtonTitle:nil duration:0.0];
+    XCTAssertFalse(backSwipe.enabled);
+
+    [alertView hideView];
+    [self waitForExpectationsWithTimeout:2.0 handler:nil];
+
+    XCTAssertTrue(backSwipe.enabled);
+    XCTAssertNotNil(alertView);
+}
+
 - (void)testResponderUpdatesAlertAndClosesIt
 {
     SCLAlertView *alertView = [[SCLAlertView alloc] init];

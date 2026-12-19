@@ -1443,6 +1443,7 @@ SCLTimerDisplay *buttonTimer;
         [self.backgroundView removeFromSuperview];
         [self.view removeFromSuperview];
         [self removeFromParentViewController];
+        [self restoreInteractivePopGesture];
         
         if (self.usingNewWindow) {
             // Remove current alert window
