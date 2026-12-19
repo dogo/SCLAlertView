@@ -1,0 +1,5 @@
+# Configures GitHub's generated release notes (used by the Release workflow)
+changelog:
+  exclude:
+    authors:
+      - dependabot[bot]
