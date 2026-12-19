@@ -76,4 +76,20 @@
     XCTAssertNotNil(timer);
 }
 
+- (void)testFractionalTimeLimitIsNotTruncated
+{
+    SCLTimerDisplay *timer = [[SCLTimerDisplay alloc] initWithOrigin:CGPointZero radius:13.0f lineWidth:4.0f];
+    __block BOOL completed = NO;
+
+    [timer startTimerWithTimeLimit:0.5 completed:^{
+        completed = YES;
+    }];
+
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    XCTAssertFalse(completed, @"0.5 s timer must not finish after 0.2 s");
+
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.6]];
+    XCTAssertTrue(completed);
+}
+
 @end
